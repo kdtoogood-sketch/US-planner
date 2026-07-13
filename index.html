@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Us — KD & Heena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FAF6EF;
+    --bg-alt: #F1E9DC;
+    --ink: #332B24;
+    --ink-soft: #6B5F52;
+    --line: #E4D9C7;
+    --rust: #C15F3C;
+    --rust-soft: #E8D2C7;
+    --kd: #5C7A99;
+    --kd-soft: #DCE6ED;
+    --heena: #8A7A4F;
+    --heena-soft: #EAE2C8;
+    --sage: #7A8B72;
+    --sage-soft: #E1E7DC;
+    --white: #FFFDFA;
+    --danger: #B54A3F;
+    --shadow: 0 2px 12px rgba(51,43,36,0.06);
+    --shadow-lg: 0 8px 30px rgba(51,43,36,0.12);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased;}
+  h1,h2,h3,.display{font-family:'Fraunces',serif;}
+  #app{max-width:520px; margin:0 auto; min-height:100vh; background:var(--bg); display:flex; flex-direction:column; position:relative;}
+
+  /* ===== Identity Picker ===== */
+  #identity-screen{
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:32px 24px; text-align:center; max-width:520px; margin:0 auto;
+    background: radial-gradient(circle at 50% 0%, #FFF9EF 0%, var(--bg) 60%);
+  }
+  #identity-screen .eyebrow{font-size:13px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-soft); font-weight:600; margin-bottom:10px;}
+  #identity-screen h1{font-size:38px; font-weight:600; margin:0 0 6px; font-style:italic; color:var(--ink);}
+  #identity-screen p.sub{color:var(--ink-soft); font-size:15px; margin:0 0 40px; max-width:340px;}
+  .identity-choices{display:flex; gap:16px; width:100%; max-width:380px;}
+  .id-card{flex:1; padding:28px 16px; border-radius:var(--radius); border:2px solid var(--line); background:var(--white); cursor:pointer; transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;}
+  .id-card:active{transform:scale(0.97);}
+  .id-card.kd{border-color:var(--kd);}
+  .id-card.heena{border-color:var(--heena);}
+  .id-card .avatar{width:56px; height:56px; border-radius:50%; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-size:22px; font-weight:600; color:#fff;}
+  .id-card.kd .avatar{background:var(--kd);}
+  .id-card.heena .avatar{background:var(--heena);}
+  .id-card .name{font-weight:700; font-size:16px;}
+  .id-card .tag{font-size:12px; color:var(--ink-soft); margin-top:2px;}
+  #identity-screen .note{margin-top:32px; font-size:12.5px; color:var(--ink-soft); max-width:300px;}
+
+  /* ===== Header ===== */
+  header.topbar{
+    position:sticky; top:0; z-index:20; background:rgba(250,246,239,0.92); backdrop-filter:blur(10px);
+    padding:16px 20px 12px; border-bottom:1px solid var(--line);
+  }
+  .topbar-row{display:flex; align-items:center; justify-content:space-between;}
+  .whoami{display:flex; align-items:center; gap:9px;}
+  .whoami .dot{width:9px; height:9px; border-radius:50%;}
+  .whoami span{font-size:13px; color:var(--ink-soft); font-weight:600;}
+  .datepick{font-family:'Fraunces',serif; font-size:20px; font-weight:600; margin:2px 0 0;}
+  .switch-user{font-size:11.5px; color:var(--ink-soft); text-decoration:underline; background:none; border:none; cursor:pointer; padding:0; font-family:inherit;}
+
+  /* ===== Tabs ===== */
+  nav.tabs{display:flex; gap:4px; padding:10px 14px 0; border-bottom:1px solid var(--line); background:var(--bg); position:sticky; top:64px; z-index:19; overflow-x:auto;}
+  nav.tabs button{
+    flex:none; padding:10px 14px; border:none; background:none; font-family:'Inter',sans-serif; font-weight:600; font-size:13.5px;
+    color:var(--ink-soft); cursor:pointer; border-bottom:2.5px solid transparent; white-space:nowrap;
+  }
+  nav.tabs button.active{color:var(--ink); border-bottom-color:var(--rust);}
+
+  main{flex:1; padding:18px 18px 100px;}
+  .section-title{font-family:'Fraunces',serif; font-size:19px; font-weight:600; margin:22px 0 12px;}
+  .section-title:first-child{margin-top:4px;}
+
+  /* ===== Cards ===== */
+  .card{background:var(--white); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-bottom:12px; box-shadow:var(--shadow);}
+  .empty-state{padding:36px 20px; text-align:center; color:var(--ink-soft); font-size:14px; border:1.5px dashed var(--line); border-radius:var(--radius);}
+  .empty-state .big{font-size:28px; display:block; margin-bottom:8px;}
+
+  /* Task item */
+  .task-item{display:flex; align-items:flex-start; gap:12px; padding:13px 0; border-bottom:1px solid var(--line);}
+  .task-item:last-child{border-bottom:none;}
+  .task-check{width:22px; height:22px; border-radius:7px; border:2px solid var(--line); flex:none; margin-top:1px; cursor:pointer; display:flex; align-items:center; justify-content:center; background:var(--white); transition:.15s;}
+  .task-check.checked{background:var(--sage); border-color:var(--sage);}
+  .task-check svg{width:13px; height:13px; display:none;}
+  .task-check.checked svg{display:block;}
+  .task-body{flex:1; min-width:0;}
+  .task-title{font-size:14.5px; font-weight:600; line-height:1.4;}
+  .task-item.done .task-title{text-decoration:line-through; color:var(--ink-soft);}
+  .task-meta{display:flex; align-items:center; gap:6px; margin-top:5px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; display:inline-flex; align-items:center; gap:4px;}
+  .badge.from-kd{background:var(--kd-soft); color:var(--kd);}
+  .badge.from-heena{background:var(--heena-soft); color:var(--heena);}
+  .badge.time{background:var(--bg-alt); color:var(--ink-soft);}
+  .task-del{background:none; border:none; color:var(--ink-soft); cursor:pointer; padding:4px; font-size:16px; flex:none;}
+
+  /* FAB */
+  .fab{
+    position:fixed; bottom:24px; right:calc(50% - 260px + 20px); max-width:520px;
+    width:56px; height:56px; border-radius:50%; background:var(--rust); color:#fff; border:none;
+    font-size:26px; box-shadow:var(--shadow-lg); cursor:pointer; z-index:25; display:flex; align-items:center; justify-content:center;
+  }
+  @media (max-width:559px){ .fab{right:20px;} }
+
+  /* ===== Modal / Sheet ===== */
+  .sheet-backdrop{position:fixed; inset:0; background:rgba(51,43,36,0.4); z-index:50; display:none; align-items:flex-end; justify-content:center;}
+  .sheet-backdrop.open{display:flex;}
+  .sheet{background:var(--bg); width:100%; max-width:520px; border-radius:22px 22px 0 0; padding:22px 20px calc(24px + env(safe-area-inset-bottom)); max-height:88vh; overflow-y:auto; box-shadow:var(--shadow-lg); animation:slideup .2s ease;}
+  @keyframes slideup{from{transform:translateY(30px); opacity:0;} to{transform:translateY(0); opacity:1;}}
+  .sheet-handle{width:36px; height:4px; background:var(--line); border-radius:3px; margin:0 auto 16px;}
+  .sheet h3{margin:0 0 16px; font-size:19px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.03em;}
+  .field input[type=text], .field input[type=number], .field input[type=date], .field input[type=time], .field select, .field textarea{
+    width:100%; padding:12px 13px; border:1.5px solid var(--line); border-radius:var(--radius-sm); font-size:15px; font-family:inherit; background:var(--white); color:var(--ink);
+  }
+  .field textarea{resize:vertical; min-height:60px;}
+  .seg{display:flex; gap:8px;}
+  .seg button{flex:1; padding:11px 8px; border-radius:var(--radius-sm); border:1.5px solid var(--line); background:var(--white); font-weight:600; font-size:13.5px; cursor:pointer; color:var(--ink-soft);}
+  .seg button.active.kd{background:var(--kd-soft); border-color:var(--kd); color:var(--kd);}
+  .seg button.active.heena{background:var(--heena-soft); border-color:var(--heena); color:var(--heena);}
+  .seg button.active.both{background:var(--rust-soft); border-color:var(--rust); color:var(--rust);}
+  .toggle-row{display:flex; align-items:center; justify-content:space-between; padding:10px 0;}
+  .toggle-row .t-label{font-size:14px; font-weight:600;}
+  .toggle-row .t-sub{font-size:12px; color:var(--ink-soft); margin-top:1px;}
+  .switch{width:44px; height:26px; border-radius:14px; background:var(--line); position:relative; cursor:pointer; flex:none; transition:.2s;}
+  .switch.on{background:var(--rust);}
+  .switch .knob{width:20px; height:20px; border-radius:50%; background:#fff; position:absolute; top:3px; left:3px; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,0.2);}
+  .switch.on .knob{left:21px;}
+  .btn-primary{width:100%; padding:14px; background:var(--rust); color:#fff; border:none; border-radius:var(--radius-sm); font-weight:700; font-size:15px; cursor:pointer; margin-top:6px; font-family:inherit;}
+  .btn-primary:active{opacity:0.85;}
+  .btn-secondary{width:100%; padding:13px; background:none; color:var(--ink-soft); border:none; font-weight:600; font-size:14px; cursor:pointer; margin-top:4px;}
+
+  /* Expenses */
+  .month-nav{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;}
+  .month-nav button{background:var(--white); border:1px solid var(--line); border-radius:8px; width:32px; height:32px; font-size:16px; cursor:pointer; color:var(--ink-soft);}
+  .month-nav .m-label{font-family:'Fraunces',serif; font-weight:600; font-size:17px;}
+  .budget-summary{display:flex; gap:10px; margin-bottom:16px;}
+  .legend-row{display:flex; align-items:center; gap:9px; padding:7px 2px;}
+  .legend-dot{width:11px; height:11px; border-radius:50%; flex:none;}
+  .legend-label{flex:1; font-size:13px; font-weight:600;}
+  .legend-amt{font-size:12.5px; font-weight:700; color:var(--ink-soft);}
+  .pie-center-total{font-family:'Fraunces',serif; font-weight:600; font-size:22px;}
+  .pie-center-label{font-size:10.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.05em; font-weight:700; margin-top:1px;}
+  .stat-card{flex:1; background:var(--white); border:1px solid var(--line); border-radius:var(--radius-sm); padding:13px; text-align:center;}
+  .stat-card .v{font-family:'Fraunces',serif; font-size:20px; font-weight:600;}
+  .stat-card .l{font-size:11px; color:var(--ink-soft); font-weight:600; text-transform:uppercase; letter-spacing:0.03em; margin-top:2px;}
+  .stat-card.kd .v{color:var(--kd);}
+  .stat-card.heena .v{color:var(--heena);}
+  .head-breakdown{margin-top:4px;}
+  .head-row{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line);}
+  .head-row:last-child{border-bottom:none;}
+  .head-icon{width:32px; height:32px; border-radius:9px; background:var(--bg-alt); display:flex; align-items:center; justify-content:center; font-size:15px; flex:none;}
+  .head-name{flex:1; font-size:13.5px; font-weight:600;}
+  .head-amt{font-size:14px; font-weight:700; font-family:'Fraunces',serif;}
+  .expense-item{display:flex; align-items:center; gap:11px; padding:11px 0; border-bottom:1px solid var(--line);}
+  .expense-item:last-child{border-bottom:none;}
+  .exp-icon{width:36px; height:36px; border-radius:10px; background:var(--bg-alt); display:flex; align-items:center; justify-content:center; font-size:16px; flex:none;}
+  .exp-body{flex:1; min-width:0;}
+  .exp-title{font-size:14px; font-weight:600;}
+  .exp-meta{font-size:11.5px; color:var(--ink-soft); margin-top:2px;}
+  .exp-amt{font-family:'Fraunces',serif; font-weight:700; font-size:15px; flex:none;}
+  .private-lock{font-size:10px; color:var(--ink-soft); background:var(--bg-alt); padding:2px 7px; border-radius:20px; font-weight:700; margin-left:6px;}
+
+  /* Health */
+  .health-row{display:flex; gap:10px; margin-bottom:12px;}
+  .goal-card{background:var(--white); border:1px solid var(--line); border-radius:var(--radius); padding:14px; margin-bottom:10px;}
+  .goal-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+  .goal-name{font-weight:700; font-size:14px;}
+  .goal-val{font-size:13px; color:var(--ink-soft); font-weight:600;}
+  .progress-track{height:8px; background:var(--bg-alt); border-radius:6px; overflow:hidden;}
+  .progress-fill{height:100%; border-radius:6px; background:var(--sage); transition:width .3s ease;}
+  .med-item{display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line);}
+  .med-item:last-child{border-bottom:none;}
+  .med-time-badge{background:var(--bg-alt); border-radius:10px; padding:8px 10px; text-align:center; flex:none; min-width:52px;}
+  .med-time-badge .t{font-size:13px; font-weight:700; font-family:'Fraunces',serif;}
+  .med-body{flex:1;}
+  .med-name{font-weight:700; font-size:14px;}
+  .med-dose{font-size:12px; color:var(--ink-soft); margin-top:1px;}
+
+  ::-webkit-scrollbar{display:none;}
+  .hint-banner{background:var(--sage-soft); border-radius:var(--radius-sm); padding:12px 14px; font-size:12.5px; color:#4A5744; margin-bottom:14px; line-height:1.5;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== IDENTITY SCREEN ===== -->
+  <div id="identity-screen">
+    <div class="eyebrow">Us</div>
+    <h1>Ek zindagi,<br>do planners.</h1>
+    <p class="sub">Tell us which phone this is, so your planner stays yours and theirs stays theirs.</p>
+    <div class="identity-choices">
+      <div class="id-card kd" onclick="setIdentity('kd')">
+        <div class="avatar">KD</div>
+        <div class="name">KD</div>
+        <div class="tag">this is my phone</div>
+      </div>
+      <div class="id-card heena" onclick="setIdentity('heena')">
+        <div class="avatar">H</div>
+        <div class="name">Heena</div>
+        <div class="tag">this is my phone</div>
+      </div>
+    </div>
+    <p class="note">This choice is saved only on this device. You won't see this screen again here.</p>
+  </div>
+
+  <!-- ===== MAIN APP (hidden until identity set) ===== -->
+  <div id="main-app" style="display:none;">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="whoami">
+          <div class="dot" id="who-dot"></div>
+          <span id="who-label">KD</span>
+        </div>
+        <button class="switch-user" onclick="confirmSwitchUser()">switch</button>
+      </div>
+      <div class="datepick" id="today-label">Monday, 13 July</div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="planner" onclick="switchTab('planner')">Planner</button>
+      <button class="tab-btn" data-tab="expenses" onclick="switchTab('expenses')">Expenses</button>
+      <button class="tab-btn" data-tab="health" onclick="switchTab('health')">Health</button>
+    </nav>
+
+    <main>
+      <!-- PLANNER TAB -->
+      <div class="tab-panel" id="tab-planner">
+        <div class="section-title">Today's tasks</div>
+        <div id="planner-list"></div>
+      </div>
+
+      <!-- EXPENSES TAB -->
+      <div class="tab-panel" id="tab-expenses" style="display:none;">
+        <div class="month-nav">
+          <button onclick="changeMonth(-1)">‹</button>
+          <div class="m-label" id="month-label">July 2026</div>
+          <button onclick="changeMonth(1)">›</button>
+        </div>
+        <div class="card" id="pie-card" style="display:flex; flex-direction:column; align-items:center; padding:22px 16px;">
+          <div id="pie-chart-wrap"></div>
+          <div id="pie-legend" style="width:100%; margin-top:14px;"></div>
+        </div>
+        <div class="budget-summary" id="budget-summary"></div>
+        <button class="btn-secondary" style="width:auto; margin:0 0 14px; padding:9px 14px; background:var(--bg-alt); border-radius:20px; font-size:12.5px; font-weight:700; color:var(--ink);" onclick="downloadMonthReport()">⬇ Download this month's report</button>
+        <div class="section-title">By head</div>
+        <div class="card head-breakdown" id="head-breakdown"></div>
+        <div class="section-title">All entries</div>
+        <div id="expense-list"></div>
+      </div>
+
+      <!-- HEALTH TAB -->
+      <div class="tab-panel" id="tab-health" style="display:none;">
+        <div class="section-title" style="display:flex; align-items:center; justify-content:space-between;">
+          <span>Goals</span>
+          <button class="btn-secondary" style="width:auto; margin:0; padding:6px 12px; background:var(--bg-alt); border-radius:20px; font-size:12.5px;" onclick="openSheet('sheet-goal')">+ Add goal</button>
+        </div>
+        <div id="goals-list"></div>
+        <div class="section-title" style="display:flex; align-items:center; justify-content:space-between;">
+          <span>Medicine reminders</span>
+          <button class="btn-secondary" style="width:auto; margin:0; padding:6px 12px; background:var(--bg-alt); border-radius:20px; font-size:12.5px;" onclick="openSheet('sheet-med')">+ Add reminder</button>
+        </div>
+        <div class="card" id="meds-list" style="padding:4px 16px;"></div>
+      </div>
+    </main>
+
+    <button class="fab" id="fab-btn" onclick="openAddSheet()">+</button>
+  </div>
+</div>
+
+<!-- ===== ADD TASK SHEET ===== -->
+<div class="sheet-backdrop" id="sheet-task">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3>New task</h3>
+    <div class="field">
+      <label>What needs doing</label>
+      <input type="text" id="task-title" placeholder="e.g. Pay electricity bill">
+    </div>
+    <div class="field">
+      <label>Assign to</label>
+      <div class="seg" id="task-assign-seg">
+        <button type="button" data-v="self" class="assign-opt">Myself</button>
+        <button type="button" data-v="partner" class="assign-opt">Partner</button>
+        <button type="button" data-v="both" class="assign-opt">Both</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Date</label>
+      <input type="date" id="task-date">
+    </div>
+    <div class="field">
+      <label>Time (optional)</label>
+      <input type="time" id="task-time">
+    </div>
+    <button class="btn-primary" onclick="saveTask()">Add task</button>
+    <button class="btn-secondary" onclick="closeSheet('sheet-task')">Cancel</button>
+  </div>
+</div>
+
+<!-- ===== ADD EXPENSE SHEET ===== -->
+<div class="sheet-backdrop" id="sheet-expense">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3>New expense</h3>
+    <div class="field">
+      <label>Head</label>
+      <select id="exp-head" onchange="handleHeadChange()"></select>
+    </div>
+    <div class="field" id="exp-custom-head-field" style="display:none;">
+      <label>Custom head name</label>
+      <input type="text" id="exp-custom-head" placeholder="e.g. Aashveer's tuition">
+    </div>
+    <div class="field">
+      <label>Amount (₹)</label>
+      <input type="number" id="exp-amount" placeholder="0" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label>Note (optional)</label>
+      <input type="text" id="exp-note" placeholder="e.g. Monthly grocery run">
+    </div>
+    <div class="field">
+      <label>Date</label>
+      <input type="date" id="exp-date">
+    </div>
+    <div class="toggle-row">
+      <div>
+        <div class="t-label">Keep this private</div>
+        <div class="t-sub">Hidden from partner's view; only your monthly total updates for them</div>
+      </div>
+      <div class="switch" id="exp-private-toggle" onclick="toggleSwitch('exp-private-toggle')"><div class="knob"></div></div>
+    </div>
+    <button class="btn-primary" onclick="saveExpense()">Add expense</button>
+    <button class="btn-secondary" onclick="closeSheet('sheet-expense')">Cancel</button>
+  </div>
+</div>
+
+<!-- ===== ADD GOAL SHEET ===== -->
+<div class="sheet-backdrop" id="sheet-goal">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3>New health goal</h3>
+    <div class="field">
+      <label>Goal name</label>
+      <input type="text" id="goal-name" placeholder="e.g. Walk 8000 steps">
+    </div>
+    <div class="field">
+      <label>Target value</label>
+      <input type="number" id="goal-target" placeholder="e.g. 8000" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label>Current progress</label>
+      <input type="number" id="goal-current" placeholder="0" inputmode="decimal">
+    </div>
+    <button class="btn-primary" onclick="saveGoal()">Add goal</button>
+    <button class="btn-secondary" onclick="closeSheet('sheet-goal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ===== ADD MEDICINE SHEET ===== -->
+<div class="sheet-backdrop" id="sheet-med">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3>New medicine reminder</h3>
+    <div class="field">
+      <label>Medicine name</label>
+      <input type="text" id="med-name" placeholder="e.g. Vitamin D3">
+    </div>
+    <div class="field">
+      <label>Dosage</label>
+      <input type="text" id="med-dose" placeholder="e.g. 1 tablet after breakfast">
+    </div>
+    <div class="field">
+      <label>Time</label>
+      <input type="time" id="med-time">
+    </div>
+    <div class="field">
+      <label>For</label>
+      <div class="seg" id="med-for-seg">
+        <button type="button" data-v="self" class="med-for-opt">Myself</button>
+        <button type="button" data-v="partner" class="med-for-opt">Partner</button>
+        <button type="button" data-v="child" class="med-for-opt">Aashveer</button>
+        <button type="button" data-v="custom" class="med-for-opt">+ Custom</button>
+      </div>
+    </div>
+    <div class="field" id="med-custom-for-field" style="display:none;">
+      <label>Who is this for</label>
+      <input type="text" id="med-custom-for" placeholder="e.g. Mummy ji">
+    </div>
+    <button class="btn-primary" onclick="saveMed()">Add reminder</button>
+    <button class="btn-secondary" onclick="closeSheet('sheet-med')">Cancel</button>
+  </div>
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+const FIREBASE_API_KEY = "AIzaSyBiBmFAJHTxoZAddAON94u7FQ_d-RpX2io";
+const FIREBASE_PROJECT = "propdesk-f50e0";
+const FIRESTORE_DOC_PATH = "personal/hb-planner"; // isolated from propdesk business data
+const FIRESTORE_URL = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT}/databases/(default)/documents/${FIRESTORE_DOC_PATH}`;
+
+const EXPENSE_HEADS_DEFAULT = [
+  {id:"electricity", label:"Electricity Bill", icon:"⚡"},
+  {id:"maid", label:"Maid", icon:"🧹"},
+  {id:"groceries", label:"Groceries", icon:"🛒"},
+  {id:"school", label:"School Fees", icon:"🎒"},
+  {id:"aashveer", label:"Aashveer", icon:"🕷️"},
+  {id:"fuel", label:"Fuel", icon:"⛽"},
+  {id:"emi", label:"EMI / Loan", icon:"🏦"},
+  {id:"subscriptions", label:"Subscriptions", icon:"📺"},
+  {id:"medical", label:"Medical", icon:"💊"},
+  {id:"dining", label:"Dining Out", icon:"🍽️"},
+  {id:"shopping", label:"Shopping", icon:"🛍️"},
+  {id:"misc", label:"Misc", icon:"📦"}
+];
+function allExpenseHeads(){
+  const custom = (DATA.customHeads || []).map(h => ({id:h.id, label:h.label, icon:"✳️"}));
+  return EXPENSE_HEADS_DEFAULT.concat(custom);
+}
+
+/* ================= STATE ================= */
+let ME = localStorage.getItem('hb_identity') || null; // 'kd' or 'heena'
+let DATA = { tasks: [], expenses: [], goals: {kd:[], heena:[]}, meds: [], customHeads: [] };
+let currentMonthOffset = 0;
+let activeTab = 'planner';
+let saveTimer = null;
+
+function partnerOf(who){ return who === 'kd' ? 'heena' : 'kd'; }
+function displayName(who){ return who === 'kd' ? 'KD' : 'Heena'; }
+
+/* ================= IDENTITY ================= */
+function setIdentity(who){
+  localStorage.setItem('hb_identity', who);
+  ME = who;
+  boot();
+}
+function confirmSwitchUser(){
+  if(confirm("Switch the identity of this device? Only do this if you're handing this phone to your partner permanently.")){
+    localStorage.removeItem('hb_identity');
+    location.reload();
+  }
+}
+
+/* ================= BOOT ================= */
+async function boot(){
+  if(!ME){
+    document.getElementById('identity-screen').style.display = 'flex';
+    document.getElementById('main-app').style.display = 'none';
+    return;
+  }
+  document.getElementById('identity-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'block';
+
+  document.getElementById('who-label').textContent = displayName(ME);
+  document.getElementById('who-dot').style.background = ME === 'kd' ? 'var(--kd)' : 'var(--heena)';
+  document.getElementById('fab-btn').style.background = ME === 'kd' ? 'var(--kd)' : 'var(--rust)';
+
+  const today = new Date();
+  document.getElementById('today-label').textContent = today.toLocaleDateString('en-US', {weekday:'long', day:'numeric', month:'long'});
+  document.getElementById('task-date').value = today.toISOString().split('T')[0];
+  document.getElementById('exp-date').value = today.toISOString().split('T')[0];
+
+  populateExpenseHeadSelect();
+  setupSegControls();
+
+  await loadData();
+  renderAll();
+  requestNotificationPermission();
+  startMedReminderChecker();
+
+  // poll for updates every 15s so partner's changes show up
+  setInterval(async () => { await loadData(); renderAll(); }, 15000);
+}
+
+/* ================= NOTIFICATIONS (best-effort, app must be open/backgrounded) ================= */
+function requestNotificationPermission(){
+  if('Notification' in window && Notification.permission === 'default'){
+    Notification.requestPermission();
+  }
+}
+let notifiedThisMinute = {};
+function startMedReminderChecker(){
+  setInterval(() => {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2,'0');
+    const mm = String(now.getMinutes()).padStart(2,'0');
+    const nowKey = `${hh}:${mm}`;
+    const today = todayStr();
+    DATA.meds.forEach(m => {
+      if(m.time !== nowKey) return;
+      if((m.forOwner !== ME) && (m.forOwner !== 'both')) return;
+      if((m.takenDates || []).includes(today)) return;
+      const fireKey = m.id + '_' + today + '_' + nowKey;
+      if(notifiedThisMinute[fireKey]) return;
+      notifiedThisMinute[fireKey] = true;
+      const label = m.forLabel ? ` (${m.forLabel})` : '';
+      if('Notification' in window && Notification.permission === 'granted'){
+        new Notification(`Medicine time: ${m.name}${label}`, { body: m.dose || 'Tap to open the app and mark as taken.' });
+      }
+    });
+  }, 20000); // check every 20s, matches on the minute
+}
+
+/* ================= FIRESTORE (REST, no SDK) ================= */
+function fsValueToJs(fields){
+  const out = {};
+  for(const key in fields){
+    out[key] = fsFieldToJs(fields[key]);
+  }
+  return out;
+}
+function fsFieldToJs(field){
+  if(field.stringValue !== undefined) return field.stringValue;
+  if(field.integerValue !== undefined) return parseInt(field.integerValue);
+  if(field.doubleValue !== undefined) return field.doubleValue;
+  if(field.booleanValue !== undefined) return field.booleanValue;
+  if(field.nullValue !== undefined) return null;
+  if(field.arrayValue !== undefined) return (field.arrayValue.values || []).map(fsFieldToJs);
+  if(field.mapValue !== undefined) return fsValueToJs(field.mapValue.fields || {});
+  return null;
+}
+function jsToFsField(val){
+  if(val === null || val === undefined) return {nullValue: null};
+  if(typeof val === 'string') return {stringValue: val};
+  if(typeof val === 'number') return Number.isInteger(val) ? {integerValue: val} : {doubleValue: val};
+  if(typeof val === 'boolean') return {booleanValue: val};
+  if(Array.isArray(val)) return {arrayValue: {values: val.map(jsToFsField)}};
+  if(typeof val === 'object') return {mapValue: {fields: jsToFsFields(val)}};
+  return {stringValue: String(val)};
+}
+function jsToFsFields(obj){
+  const out = {};
+  for(const key in obj){ out[key] = jsToFsField(obj[key]); }
+  return out;
+}
+
+async function loadData(){
+  try{
+    const res = await fetch(`${FIRESTORE_URL}?key=${FIREBASE_API_KEY}`);
+    if(res.status === 404){
+      // doc doesn't exist yet, start fresh
+      return;
+    }
+    const json = await res.json();
+    if(json.fields){
+      const parsed = fsValueToJs(json.fields);
+      DATA.tasks = parsed.tasks || [];
+      DATA.expenses = parsed.expenses || [];
+      DATA.goals = parsed.goals || {kd:[], heena:[]};
+      DATA.meds = parsed.meds || [];
+      DATA.customHeads = parsed.customHeads || [];
+    }
+  }catch(e){
+    console.error('Firestore load failed', e);
+  }
+}
+
+async function saveData(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try{
+      const body = { fields: jsToFsFields(DATA) };
+      await fetch(`${FIRESTORE_URL}?key=${FIREBASE_API_KEY}`, {
+        method: 'PATCH',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(body)
+      });
+    }catch(e){
+      console.error('Firestore save failed', e);
+    }
+  }, 350);
+}
+
+/* ================= TABS ================= */
+function switchTab(tab){
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
+  document.getElementById('tab-' + tab).style.display = 'block';
+  document.getElementById('fab-btn').style.display = (tab === 'health') ? 'none' : 'flex';
+  renderAll();
+}
+
+/* ================= RENDER ================= */
+function renderAll(){
+  renderPlanner();
+  renderExpenses();
+  renderHealth();
+}
+
+function uid(){ return 'id_' + Date.now() + '_' + Math.floor(Math.random()*10000); }
+
+/* ---- Planner ---- */
+function todayStr(){ return new Date().toISOString().split('T')[0]; }
+
+function renderPlanner(){
+  const list = document.getElementById('planner-list');
+  const myTasks = DATA.tasks.filter(t => t.owner === ME).map(t => ({...t, kind:'task'}));
+  const today = todayStr();
+  const myMeds = DATA.meds
+    .filter(m => m.forOwner === ME || m.forOwner === 'both')
+    .map(m => ({
+      id: m.id, kind:'med', title: `${m.name}${m.dose ? ' — ' + m.dose : ''}${m.forLabel ? ' (' + m.forLabel + ')' : ''}`,
+      time: m.time, done: (m.takenDates || []).includes(today)
+    }));
+
+  const combined = myTasks.concat(myMeds).sort((a,b) => (a.time||'99:99').localeCompare(b.time||'99:99'));
+
+  if(combined.length === 0){
+    list.innerHTML = `<div class="empty-state"><span class="big">🗓️</span>No tasks yet today.<br>Tap + to add one, for yourself or ${displayName(partnerOf(ME))}.</div>`;
+    return;
+  }
+  list.innerHTML = combined.map(t => {
+    if(t.kind === 'med'){
+      const timeBadge = t.time ? `<span class="badge time">${formatTime(t.time)}</span>` : '';
+      return `
+        <div class="task-item ${t.done ? 'done' : ''}">
+          <div class="task-check ${t.done ? 'checked' : ''}" onclick="toggleMedTaken('${t.id}')">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="task-body">
+            <div class="task-title">💊 ${escapeHtml(t.title)}</div>
+            <div class="task-meta"><span class="badge" style="background:var(--rust-soft); color:var(--rust);">medicine</span>${timeBadge}</div>
+          </div>
+        </div>`;
+    }
+    const fromBadge = t.assignedBy && t.assignedBy !== t.owner
+      ? `<span class="badge from-${t.assignedBy}">from ${displayName(t.assignedBy)}</span>` : '';
+    const timeBadge = t.time ? `<span class="badge time">${formatTime(t.time)}</span>` : '';
+    return `
+      <div class="task-item ${t.done ? 'done' : ''}">
+        <div class="task-check ${t.done ? 'checked' : ''}" onclick="toggleTask('${t.id}')">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="task-body">
+          <div class="task-title">${escapeHtml(t.title)}</div>
+          <div class="task-meta">${fromBadge}${timeBadge}</div>
+        </div>
+        <button class="task-del" onclick="deleteTask('${t.id}')">×</button>
+      </div>`;
+  }).join('');
+}
+function toggleMedTaken(id){
+  const m = DATA.meds.find(x => x.id === id);
+  if(!m) return;
+  if(!m.takenDates) m.takenDates = [];
+  const today = todayStr();
+  const idx = m.takenDates.indexOf(today);
+  if(idx >= 0) m.takenDates.splice(idx, 1);
+  else m.takenDates.push(today);
+  saveData();
+  renderPlanner();
+}
+function formatTime(t){
+  const [h,m] = t.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${String(m).padStart(2,'0')} ${ampm}`;
+}
+function toggleTask(id){
+  const t = DATA.tasks.find(x => x.id === id);
+  if(t){ t.done = !t.done; saveData(); renderPlanner(); }
+}
+function deleteTask(id){
+  DATA.tasks = DATA.tasks.filter(x => x.id !== id);
+  saveData(); renderPlanner();
+}
+
+/* ---- Expenses ---- */
+function currentMonthDate(){
+  const d = new Date();
+  d.setMonth(d.getMonth() + currentMonthOffset);
+  return d;
+}
+function changeMonth(delta){
+  currentMonthOffset += delta;
+  renderExpenses();
+}
+function monthKey(dateStr){ return dateStr.slice(0,7); }
+
+/* ---- Pie chart colors, one per head, cycling through a warm/cool palette ---- */
+const PIE_COLORS = ["#C15F3C", "#5C7A99", "#8A7A4F", "#7A8B72", "#B54A3F", "#6E8FAE", "#A88B3E", "#9C7A5C", "#5E8C7B", "#C08552", "#7590A8", "#B08968"];
+function colorForHead(headId, index){
+  return PIE_COLORS[index % PIE_COLORS.length];
+}
+
+function renderPieChart(byHead, total){
+  const wrap = document.getElementById('pie-chart-wrap');
+  const legend = document.getElementById('pie-legend');
+  const heads = allExpenseHeads();
+  const entries = Object.keys(byHead)
+    .map(id => ({ id, amount: byHead[id], head: heads.find(h => h.id === id) || {label:id, icon:'📦'} }))
+    .sort((a,b) => b.amount - a.amount);
+
+  if(entries.length === 0 || total === 0){
+    wrap.innerHTML = `<div style="width:200px; height:200px; border-radius:50%; border:16px solid var(--bg-alt); display:flex; align-items:center; justify-content:center; flex-direction:column;">
+      <div class="pie-center-total">₹0</div><div class="pie-center-label">This Month</div>
+    </div>`;
+    legend.innerHTML = `<div class="empty-state" style="border:none; padding:10px;">No expenses yet this month.</div>`;
+    return;
+  }
+
+  const size = 220;
+  const strokeWidth = 34;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const center = size / 2;
+
+  let cumulative = 0;
+  const segments = entries.map((e, i) => {
+    const fraction = e.amount / total;
+    const dash = fraction * circumference;
+    const gap = circumference - dash;
+    const offset = -cumulative * circumference;
+    cumulative += fraction;
+    return `<circle cx="${center}" cy="${center}" r="${radius}" fill="none" stroke="${colorForHead(e.id, i)}"
+      stroke-width="${strokeWidth}" stroke-dasharray="${dash} ${gap}" stroke-dashoffset="${offset}"
+      transform="rotate(-90 ${center} ${center})" stroke-linecap="butt"/>`;
+  }).join('');
+
+  wrap.innerHTML = `
+    <div style="position:relative; width:${size}px; height:${size}px;">
+      <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${segments}</svg>
+      <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <div class="pie-center-total">₹${total.toLocaleString('en-IN')}</div>
+        <div class="pie-center-label">This Month</div>
+      </div>
+    </div>`;
+
+  legend.innerHTML = entries.map((e, i) => `
+    <div class="legend-row">
+      <div class="legend-dot" style="background:${colorForHead(e.id, i)};"></div>
+      <div class="legend-label">${e.head.icon} ${escapeHtml(e.head.label)}</div>
+      <div class="legend-amt">₹${e.amount.toLocaleString('en-IN')}</div>
+    </div>`).join('');
+}
+
+function renderExpenses(){
+  const mDate = currentMonthDate();
+  const mKey = mDate.toISOString().slice(0,7);
+  document.getElementById('month-label').textContent = mDate.toLocaleDateString('en-US',{month:'long', year:'numeric'});
+
+  const monthExpenses = DATA.expenses.filter(e => monthKey(e.date) === mKey);
+  const visibleExpenses = monthExpenses.filter(e => !e.private || e.owner === ME);
+
+  const myTotal = monthExpenses.filter(e => e.owner === ME).reduce((s,e) => s + e.amount, 0);
+  const partnerVisibleTotal = monthExpenses.filter(e => e.owner === partnerOf(ME)).reduce((s,e) => s + e.amount, 0);
+  const houseTotal = monthExpenses.reduce((s,e) => s + e.amount, 0);
+
+  document.getElementById('budget-summary').innerHTML = `
+    <div class="stat-card"><div class="v">₹${houseTotal.toLocaleString('en-IN')}</div><div class="l">Household total</div></div>
+    <div class="stat-card ${ME}"><div class="v">₹${myTotal.toLocaleString('en-IN')}</div><div class="l">You</div></div>
+    <div class="stat-card ${partnerOf(ME)}"><div class="v">₹${partnerVisibleTotal.toLocaleString('en-IN')}</div><div class="l">${displayName(partnerOf(ME))}</div></div>
+  `;
+
+  // head breakdown uses total (private amounts still count, just anonymized in list)
+  const byHead = {};
+  monthExpenses.forEach(e => { byHead[e.head] = (byHead[e.head]||0) + e.amount; });
+
+  renderPieChart(byHead, houseTotal);
+
+  const headBreakdown = document.getElementById('head-breakdown');
+  const headsWithData = allExpenseHeads().filter(h => byHead[h.id]);
+  if(headsWithData.length === 0){
+    headBreakdown.innerHTML = `<div class="empty-state">No expenses logged this month yet.</div>`;
+  }else{
+    headBreakdown.innerHTML = headsWithData
+      .sort((a,b) => byHead[b.id] - byHead[a.id])
+      .map(h => `
+        <div class="head-row">
+          <div class="head-icon">${h.icon}</div>
+          <div class="head-name">${h.label}</div>
+          <div class="head-amt">₹${byHead[h.id].toLocaleString('en-IN')}</div>
+        </div>`).join('');
+  }
+
+  const list = document.getElementById('expense-list');
+  const sorted = visibleExpenses.sort((a,b) => b.date.localeCompare(a.date));
+  if(sorted.length === 0){
+    list.innerHTML = `<div class="empty-state"><span class="big">💳</span>Nothing logged this month.</div>`;
+  }else{
+    list.innerHTML = sorted.map(e => {
+      const head = allExpenseHeads().find(h => h.id === e.head) || {icon:'📦', label:e.head};
+      const isMine = e.owner === ME;
+      const lock = e.private && isMine ? `<span class="private-lock">private</span>` : '';
+      return `
+        <div class="expense-item">
+          <div class="exp-icon">${head.icon}</div>
+          <div class="exp-body">
+            <div class="exp-title">${escapeHtml(e.note || head.label)}${lock}</div>
+            <div class="exp-meta">${head.label} · ${formatDateShort(e.date)} · ${displayName(e.owner)}</div>
+          </div>
+          <div class="exp-amt">₹${e.amount.toLocaleString('en-IN')}</div>
+        </div>`;
+    }).join('');
+  }
+}
+function formatDateShort(dateStr){
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('en-US', {day:'numeric', month:'short'});
+}
+
+function downloadMonthReport(){
+  const mDate = currentMonthDate();
+  const mKey = mDate.toISOString().slice(0,7);
+  const monthLabel = mDate.toLocaleDateString('en-US',{month:'long', year:'numeric'});
+  const monthExpenses = DATA.expenses.filter(e => monthKey(e.date) === mKey);
+
+  if(monthExpenses.length === 0){
+    alert('No expenses logged for ' + monthLabel + ' yet.');
+    return;
+  }
+
+  const byHead = {};
+  monthExpenses.forEach(e => { byHead[e.head] = (byHead[e.head]||0) + e.amount; });
+  const heads = allExpenseHeads();
+  const headRows = Object.keys(byHead)
+    .sort((a,b) => byHead[b] - byHead[a])
+    .map(hid => {
+      const h = heads.find(x => x.id === hid) || {label: hid, icon:'📦'};
+      return `<tr><td>${h.icon} ${escapeHtml(h.label)}</td><td style="text-align:right;">₹${byHead[hid].toLocaleString('en-IN')}</td></tr>`;
+    }).join('');
+
+  const kdTotal = monthExpenses.filter(e => e.owner === 'kd').reduce((s,e) => s + e.amount, 0);
+  const heenaTotal = monthExpenses.filter(e => e.owner === 'heena').reduce((s,e) => s + e.amount, 0);
+  const grandTotal = monthExpenses.reduce((s,e) => s + e.amount, 0);
+
+  const entryRows = monthExpenses
+    .sort((a,b) => a.date.localeCompare(b.date))
+    .map(e => {
+      const h = heads.find(x => x.id === e.head) || {label: e.head};
+      const desc = e.private ? '— private —' : escapeHtml(e.note || h.label);
+      return `<tr>
+        <td>${formatDateShort(e.date)}</td>
+        <td>${escapeHtml(h.label)}</td>
+        <td>${desc}</td>
+        <td>${displayName(e.owner)}</td>
+        <td style="text-align:right;">₹${e.amount.toLocaleString('en-IN')}</td>
+      </tr>`;
+    }).join('');
+
+  const reportHtml = `
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Expense Report - ${monthLabel}</title>
+<style>
+  body{font-family:'Segoe UI', Arial, sans-serif; color:#332B24; padding:36px; max-width:720px; margin:0 auto;}
+  h1{font-size:22px; margin-bottom:2px;}
+  .sub{color:#6B5F52; font-size:13px; margin-bottom:24px;}
+  h2{font-size:15px; margin:26px 0 8px; border-bottom:2px solid #C15F3C; padding-bottom:4px;}
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th{text-align:left; background:#F1E9DC; padding:8px 10px; font-size:11.5px; text-transform:uppercase; letter-spacing:0.03em; color:#6B5F52;}
+  td{padding:7px 10px; border-bottom:1px solid #E4D9C7;}
+  .summary{display:flex; gap:14px; margin-bottom:10px;}
+  .stat{flex:1; background:#FAF6EF; border:1px solid #E4D9C7; border-radius:10px; padding:12px; text-align:center;}
+  .stat .v{font-size:19px; font-weight:700;}
+  .stat .l{font-size:11px; color:#6B5F52; text-transform:uppercase; margin-top:2px;}
+  @media print{ body{padding:16px;} }
+</style></head>
+<body>
+  <h1>Household Expense Report</h1>
+  <div class="sub">${monthLabel} · Generated ${new Date().toLocaleDateString('en-US',{day:'numeric', month:'long', year:'numeric'})}</div>
+  <div class="summary">
+    <div class="stat"><div class="v">₹${grandTotal.toLocaleString('en-IN')}</div><div class="l">Household Total</div></div>
+    <div class="stat"><div class="v">₹${kdTotal.toLocaleString('en-IN')}</div><div class="l">KD</div></div>
+    <div class="stat"><div class="v">₹${heenaTotal.toLocaleString('en-IN')}</div><div class="l">Heena</div></div>
+  </div>
+  <h2>By Head</h2>
+  <table><thead><tr><th>Head</th><th style="text-align:right;">Amount</th></tr></thead><tbody>${headRows}</tbody></table>
+  <h2>All Entries</h2>
+  <table><thead><tr><th>Date</th><th>Head</th><th>Note</th><th>By</th><th style="text-align:right;">Amount</th></tr></thead><tbody>${entryRows}</tbody></table>
+  <p style="font-size:11px; color:#6B5F52; margin-top:24px;">Private entries are shown as "— private —" here since this report may be shared between both of you.</p>
+</body></html>`;
+
+  const reportWindow = window.open('', '_blank');
+  if(!reportWindow){
+    alert('Please allow pop-ups to download the report.');
+    return;
+  }
+  reportWindow.document.write(reportHtml);
+  reportWindow.document.close();
+  setTimeout(() => { reportWindow.print(); }, 300);
+}
+
+/* ---- Health ---- */
+function renderHealth(){
+  const goalsList = document.getElementById('goals-list');
+  const myGoals = DATA.goals[ME] || [];
+  if(myGoals.length === 0){
+    goalsList.innerHTML = `<div class="empty-state"><span class="big">🎯</span>No goals yet. Tap + to add one.</div>`;
+  }else{
+    goalsList.innerHTML = myGoals.map(g => {
+      const pct = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 0;
+      return `
+        <div class="goal-card">
+          <div class="goal-top">
+            <div class="goal-name">${escapeHtml(g.name)}</div>
+            <div class="goal-val">${g.current} / ${g.target}</div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>`;
+    }).join('');
+  }
+
+  const medsList = document.getElementById('meds-list');
+  const myMeds = DATA.meds.filter(m => m.forOwner === ME || m.forOwner === 'both').sort((a,b) => a.time.localeCompare(b.time));
+  if(myMeds.length === 0){
+    medsList.innerHTML = `<div class="empty-state" style="border:none;">No medicine reminders yet.</div>`;
+  }else{
+    medsList.innerHTML = myMeds.map(m => `
+      <div class="med-item">
+        <div class="med-time-badge"><div class="t">${formatTime(m.time)}</div></div>
+        <div class="med-body">
+          <div class="med-name">${escapeHtml(m.name)} ${m.forLabel ? `<span style="font-weight:400;color:var(--ink-soft);font-size:12px;">(${m.forLabel})</span>` : ''}</div>
+          <div class="med-dose">${escapeHtml(m.dose || '')}</div>
+        </div>
+        <button class="task-del" onclick="deleteMed('${m.id}')">×</button>
+      </div>`).join('');
+  }
+}
+function deleteMed(id){
+  DATA.meds = DATA.meds.filter(m => m.id !== id);
+  saveData(); renderHealth();
+}
+
+/* ================= SHEETS ================= */
+function openAddSheet(){
+  if(activeTab === 'planner') openSheet('sheet-task');
+  else if(activeTab === 'expenses') openSheet('sheet-expense');
+}
+function openSheet(id){
+  document.getElementById(id).classList.add('open');
+}
+function closeSheet(id){
+  document.getElementById(id).classList.remove('open');
+}
+
+function setupSegControls(){
+  document.querySelectorAll('.assign-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.assign-opt').forEach(b => b.classList.remove('active', 'kd', 'heena', 'both'));
+      const v = btn.dataset.v;
+      btn.classList.add('active', v === 'both' ? 'both' : (ME));
+      btn.dataset.selected = 'true';
+      document.querySelectorAll('.assign-opt').forEach(b => { if(b !== btn) b.dataset.selected = 'false'; });
+    });
+  });
+  document.querySelectorAll('.med-for-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.med-for-opt').forEach(b => b.classList.remove('active', 'kd', 'heena', 'both'));
+      btn.classList.add('active', ME);
+      document.querySelectorAll('.med-for-opt').forEach(b => { b.dataset.selected = (b === btn) ? 'true' : 'false'; });
+      document.getElementById('med-custom-for-field').style.display = (btn.dataset.v === 'custom') ? 'block' : 'none';
+    });
+  });
+  // default select "Myself"
+  const defaultAssign = document.querySelector('.assign-opt[data-v="self"]');
+  if(defaultAssign) defaultAssign.click();
+  const defaultMedFor = document.querySelector('.med-for-opt[data-v="self"]');
+  if(defaultMedFor) defaultMedFor.click();
+}
+
+function populateExpenseHeadSelect(){
+  const sel = document.getElementById('exp-head');
+  const opts = allExpenseHeads().map(h => `<option value="${h.id}">${h.icon} ${h.label}</option>`).join('');
+  sel.innerHTML = opts + `<option value="__custom__">✳️ Add custom...</option>`;
+}
+function handleHeadChange(){
+  const sel = document.getElementById('exp-head');
+  const customField = document.getElementById('exp-custom-head-field');
+  customField.style.display = (sel.value === '__custom__') ? 'block' : 'none';
+}
+
+function toggleSwitch(id){
+  document.getElementById(id).classList.toggle('on');
+}
+
+/* ================= SAVE HANDLERS ================= */
+function saveTask(){
+  const title = document.getElementById('task-title').value.trim();
+  if(!title){ alert('Please enter a task'); return; }
+  const date = document.getElementById('task-date').value;
+  const time = document.getElementById('task-time').value;
+  const assignBtn = document.querySelector('.assign-opt[data-selected="true"]');
+  const assignTo = assignBtn ? assignBtn.dataset.v : 'self';
+
+  const targets = [];
+  if(assignTo === 'self') targets.push(ME);
+  else if(assignTo === 'partner') targets.push(partnerOf(ME));
+  else targets.push('kd', 'heena');
+
+  targets.forEach(owner => {
+    DATA.tasks.push({
+      id: uid(), title, date, time, owner,
+      assignedBy: ME, done: false
+    });
+  });
+
+  saveData();
+  document.getElementById('task-title').value = '';
+  document.getElementById('task-time').value = '';
+  closeSheet('sheet-task');
+  renderPlanner();
+}
+
+function saveExpense(){
+  let head = document.getElementById('exp-head').value;
+  if(head === '__custom__'){
+    const customLabel = document.getElementById('exp-custom-head').value.trim();
+    if(!customLabel){ alert('Please enter a custom head name'); return; }
+    const customId = 'custom_' + customLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    if(!DATA.customHeads.find(h => h.id === customId)){
+      DATA.customHeads.push({ id: customId, label: customLabel });
+    }
+    head = customId;
+  }
+  const amount = parseFloat(document.getElementById('exp-amount').value);
+  if(!amount || amount <= 0){ alert('Please enter a valid amount'); return; }
+  const note = document.getElementById('exp-note').value.trim();
+  const date = document.getElementById('exp-date').value;
+  const isPrivate = document.getElementById('exp-private-toggle').classList.contains('on');
+
+  DATA.expenses.push({
+    id: uid(), head, amount, note, date, owner: ME, private: isPrivate
+  });
+
+  saveData();
+  document.getElementById('exp-amount').value = '';
+  document.getElementById('exp-note').value = '';
+  document.getElementById('exp-custom-head').value = '';
+  document.getElementById('exp-custom-head-field').style.display = 'none';
+  document.getElementById('exp-private-toggle').classList.remove('on');
+  populateExpenseHeadSelect();
+  closeSheet('sheet-expense');
+  renderExpenses();
+}
+
+function saveGoal(){
+  const name = document.getElementById('goal-name').value.trim();
+  const target = parseFloat(document.getElementById('goal-target').value);
+  const current = parseFloat(document.getElementById('goal-current').value) || 0;
+  if(!name || !target){ alert('Please enter goal name and target'); return; }
+
+  if(!DATA.goals[ME]) DATA.goals[ME] = [];
+  DATA.goals[ME].push({ id: uid(), name, target, current });
+
+  saveData();
+  document.getElementById('goal-name').value = '';
+  document.getElementById('goal-target').value = '';
+  document.getElementById('goal-current').value = '';
+  closeSheet('sheet-goal');
+  renderHealth();
+}
+
+function saveMed(){
+  const name = document.getElementById('med-name').value.trim();
+  const dose = document.getElementById('med-dose').value.trim();
+  const time = document.getElementById('med-time').value;
+  if(!name || !time){ alert('Please enter medicine name and time'); return; }
+  const forBtn = document.querySelector('.med-for-opt[data-selected="true"]');
+  const forVal = forBtn ? forBtn.dataset.v : 'self';
+  let forOwner, forLabel;
+  if(forVal === 'self'){ forOwner = ME; forLabel = ''; }
+  else if(forVal === 'partner'){ forOwner = partnerOf(ME); forLabel = ''; }
+  else if(forVal === 'child'){ forOwner = 'both'; forLabel = 'Aashveer'; }
+  else{
+    const customName = document.getElementById('med-custom-for').value.trim();
+    if(!customName){ alert('Please enter who this reminder is for'); return; }
+    forOwner = 'both'; // household member reminders are visible to both of you
+    forLabel = customName;
+  }
+
+  DATA.meds.push({
+    id: uid(), name, dose, time, forOwner, forLabel, addedBy: ME
+  });
+
+  saveData();
+  document.getElementById('med-name').value = '';
+  document.getElementById('med-dose').value = '';
+  document.getElementById('med-time').value = '';
+  document.getElementById('med-custom-for').value = '';
+  document.getElementById('med-custom-for-field').style.display = 'none';
+  closeSheet('sheet-med');
+  renderHealth();
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+/* ================= INIT ================= */
+boot();
+</script>
+</body>
+</html>
